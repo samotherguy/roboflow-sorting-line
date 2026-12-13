@@ -1,0 +1,240 @@
+{
+ "version": "1.0",
+ "inputs": [
+  {
+   "type": "WorkflowImage",
+   "name": "image"
+  },
+  {
+   "type": "WorkflowParameter",
+   "name": "belt_zone",
+   "default_value": [
+    [
+     215,
+     300
+    ],
+    [
+     1279,
+     285
+    ],
+    [
+     1279,
+     440
+    ],
+    [
+     215,
+     445
+    ]
+   ]
+  },
+  {
+   "type": "WorkflowParameter",
+   "name": "exit_line",
+   "default_value": [
+    [
+     260,
+     290
+    ],
+    [
+     260,
+     455
+    ]
+   ]
+  },
+  {
+   "type": "WorkflowParameter",
+   "name": "decision_url",
+   "default_value": "http://127.0.0.1:8099/frame"
+  }
+ ],
+ "steps": [
+  {
+   "type": "roboflow_core/roboflow_object_detection_model@v3",
+   "name": "detect_items",
+   "images": "$inputs.image",
+   "model_id": "nut-sorting-line/3",
+   "confidence_mode": "custom",
+   "custom_confidence": 0.4,
+   "class_filter": [
+    "pistachio",
+    "chickpea"
+   ],
+   "disable_active_learning": true
+  },
+  {
+   "type": "roboflow_core/trackers_bytetrack@v1",
+   "name": "track_items",
+   "image": "$inputs.image",
+   "detections": "$steps.filter_belt_items.predictions",
+   "track_activation_threshold": 0.4,
+   "high_conf_det_threshold": 0.4,
+   "minimum_consecutive_frames": 1
+  },
+  {
+   "type": "roboflow_core/bounding_box_visualization@v1",
+   "name": "draw_boxes",
+   "image": "$inputs.image",
+   "predictions": "$steps.track_items.tracked_detections"
+  },
+  {
+   "type": "roboflow_core/label_visualization@v2",
+   "name": "draw_labels",
+   "image": "$steps.draw_boxes.image",
+   "predictions": "$steps.track_items.tracked_detections",
+   "copy_image": false
+  },
+  {
+   "type": "roboflow_core/detections_filter@v1",
+   "name": "filter_belt_items",
+   "predictions": "$steps.detect_items.predictions",
+   "operations": [
+    {
+     "type": "DetectionsFilter",
+     "filter_operation": {
+      "type": "StatementGroup",
+      "operator": "and",
+      "statements": [
+       {
+        "type": "BinaryStatement",
+        "left_operand": {
+         "type": "DynamicOperand",
+         "operand_name": "_",
+         "operations": [
+          {
+           "type": "ExtractDetectionProperty",
+           "property_name": "center"
+          }
+         ]
+        },
+        "comparator": {
+         "type": "(Detection) in zone"
+        },
+        "right_operand": {
+         "type": "DynamicOperand",
+         "operand_name": "belt_zone"
+        },
+        "negate": false
+       }
+      ]
+     }
+    }
+   ],
+   "operations_parameters": {
+    "belt_zone": "$inputs.belt_zone"
+   }
+  },
+  {
+   "type": "roboflow_core/line_counter@v2",
+   "name": "count_exit",
+   "image": "$inputs.image",
+   "detections": "$steps.track_items.tracked_detections",
+   "line_segment": "$inputs.exit_line",
+   "triggering_anchor": "CENTER"
+  },
+  {
+   "type": "roboflow_core/polygon_zone_visualization@v1",
+   "name": "draw_belt_zone",
+   "image": "$steps.draw_labels.image",
+   "zone": "$inputs.belt_zone",
+   "opacity": 0.12
+  },
+  {
+   "type": "roboflow_core/line_counter_visualization@v1",
+   "name": "draw_exit_line",
+   "image": "$steps.draw_belt_zone.image",
+   "zone": "$inputs.exit_line",
+   "count_in": "$steps.count_exit.count_in",
+   "count_out": "$steps.count_exit.count_out",
+   "color": "#FFBF47",
+   "thickness": 3,
+   "opacity": 0.8,
+   "copy_image": false
+  },
+  {
+   "type": "Serialize_Detections",
+   "name": "serialize_detections",
+   "predictions": "$steps.track_items.tracked_detections"
+  },
+  {
+   "type": "roboflow_core/webhook_sink@v1",
+   "name": "send_decision_frame",
+   "url": "$inputs.decision_url",
+   "method": "POST",
+   "json_payload": {
+    "detections": "$steps.serialize_detections.detections",
+    "count_in": "$steps.count_exit.count_in",
+    "count_out": "$steps.count_exit.count_out"
+   },
+   "cooldown_seconds": 0,
+   "fire_and_forget": false,
+   "request_timeout": 1
+  }
+ ],
+ "outputs": [
+  {
+   "type": "JsonField",
+   "name": "predictions",
+   "selector": "$steps.track_items.tracked_detections"
+  },
+  {
+   "type": "JsonField",
+   "name": "annotated",
+   "selector": "$steps.draw_exit_line.image"
+  },
+  {
+   "type": "JsonField",
+   "name": "count_in",
+   "selector": "$steps.count_exit.count_in"
+  },
+  {
+   "type": "JsonField",
+   "name": "count_out",
+   "selector": "$steps.count_exit.count_out"
+  },
+  {
+   "type": "JsonField",
+   "name": "webhook_error_status",
+   "selector": "$steps.send_decision_frame.error_status"
+  },
+  {
+   "type": "JsonField",
+   "name": "webhook_message",
+   "selector": "$steps.send_decision_frame.message"
+  }
+ ],
+ "dynamic_blocks_definitions": [
+  {
+   "type": "DynamicBlockDefinition",
+   "manifest": {
+    "type": "ManifestDescription",
+    "block_type": "Serialize_Detections",
+    "description": "Convert tracked belt detections to a compact JSON-ready list of center boxes and tracking metadata.",
+    "inputs": {
+     "predictions": {
+      "type": "DynamicInputDefinition",
+      "selector_types": [
+       "step_output"
+      ],
+      "selector_data_kind": {
+       "step_output": [
+        "object_detection_prediction"
+       ]
+      }
+     }
+    },
+    "outputs": {
+     "detections": {
+      "type": "DynamicOutputDefinition",
+      "kind": [
+       "list_of_values"
+      ]
+     }
+    }
+   },
+   "code": {
+    "type": "PythonCode",
+    "run_function_code": "def run(self, predictions):\n    result = []\n    names = list(predictions.data.get('class_name', []))\n    scores = predictions.confidence\n    ids = predictions.tracker_id\n    for i, box in enumerate(predictions.xyxy):\n        x1, y1, x2, y2 = (float(v) for v in box)\n        result.append({\n            'x': (x1 + x2) / 2.0,\n            'y': (y1 + y2) / 2.0,\n            'width': x2 - x1,\n            'height': y2 - y1,\n            'class': str(names[i]) if i < len(names) else '',\n            'confidence': float(scores[i]) if scores is not None and i < len(scores) else None,\n            'tracker_id': int(ids[i]) if ids is not None and i < len(ids) else None,\n        })\n    return {'detections': result}"
+   }
+  }
+ ]
+}

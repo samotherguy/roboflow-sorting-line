@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision sorting line on Roboflow</title>
+<meta name="description" content="A desk-scale sorting line built on Roboflow: auto-labelling, RF-DETR, a Workflow with zone filtering, ByteTrack and line counting, and edge decisions driving a servo diverter.">
+<meta property="og:title" content="Vision sorting line on Roboflow">
+<meta property="og:description" content="Walkthrough of a desk-scale sorting line: data loop, Workflow, edge deployment and live runs.">
+<meta property="og:image" content="https://samotherguy.github.io/roboflow-sorting-line/video/poster.jpg">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0c0f1d; color: #e8eaf4; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+  h1 { font-size: 30px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  p.lead { color: #a9b0cc; margin: 0 0 28px; max-width: 760px; }
+  video { width: 100%; border-radius: 12px; border: 1px solid #262c4a; background: #000; display: block; }
+  nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  nav a { color: #e8eaf4; text-decoration: none; border: 1px solid #2f3660; border-radius: 8px; padding: 9px 16px; }
+  nav a:hover { border-color: #8b5cf6; }
+  footer { color: #6f7699; font-size: 14px; margin-top: 36px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vision sorting line on Roboflow</h1>
+  <p class="lead">A camera watches a conveyor, a Roboflow Workflow detects and tracks each item on an edge GPU, and a servo tray drops it in the right bin, with no internet at run time. The use case is kept small (two products, two classes) so the full solution around it is easy to follow.</p>
+  <video controls preload="metadata" poster="video/poster.jpg">
+    <source src="video/sorting-line-walkthrough.mp4" type="video/mp4">
+  </video>
+  <nav>
+    <a href="https://github.com/samotherguy/roboflow-sorting-line">Code and write-up on GitHub</a>
+    <a href="https://universe.roboflow.com/abhyudays-workspace-gmgmq/nut-sorting-line">Dataset and model on Roboflow Universe</a>
+    <a href="video/sorting-line-walkthrough.mp4" download>Download the video (24 MB)</a>
+  </nav>
+  <footer>Abhyuday Samadder · 2026</footer>
+</main>
+</body>
+</html>

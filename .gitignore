@@ -5,3 +5,4 @@ out/
 data/
 firmware/.pio/
 *.mp4
+!docs/video/*.mp4

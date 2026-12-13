@@ -8,7 +8,7 @@ The use case is deliberately small: two products (pistachios and chickpeas) and 
 
 | | |
 |---|---|
-| Walkthrough video (4.5 min) | [sorting-line-walkthrough.mp4](https://github.com/samotherguy/roboflow-sorting-line/releases/download/v1.0/sorting-line-walkthrough.mp4) |
+| Walkthrough video (4.5 min) | [Watch in the browser](https://samotherguy.github.io/roboflow-sorting-line/) |
 | Dataset and model | [Roboflow Universe project](https://universe.roboflow.com/abhyudays-workspace-gmgmq/nut-sorting-line) (276 images, RF-DETR Small) |
 | Last live run | 52 of 53 items in the right bin |
 

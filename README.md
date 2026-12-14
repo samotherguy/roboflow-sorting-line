@@ -1,5 +1,7 @@
 # Vision sorting line on Roboflow
 
+[![checks](https://github.com/samotherguy/roboflow-sorting-line/actions/workflows/checks.yml/badge.svg)](https://github.com/samotherguy/roboflow-sorting-line/actions/workflows/checks.yml)
+
 A desk-scale sorting line built to show how a Roboflow deployment would run at a client's plant. A camera watches a conveyor, a Roboflow Workflow detects and tracks every item on an edge GPU, and a small decision service tells a servo tray which bin each item drops into. Nothing at run time needs the internet.
 
 The use case is deliberately small: two products (pistachios and chickpeas) and two classes. That keeps the attention on the parts a real line needs, which are the same at any scale: labelling client footage without drawing boxes, training and evaluating on footage the model has not seen, restricting detection to the conveyor, tracking each item so it gets exactly one decision, counting, and driving an actuator from the edge.
@@ -102,6 +104,7 @@ eval/
   belt_accuracy.py      belt-only accuracy on the test split
   live_consistency.py   label-free check of a model on a saved live run
 firmware/               Cardputer tray controller (PlatformIO, Arduino)
+tests/run_selfchecks.py runs every script's built-in self-check (also run in CI with ruff)
 run_gpu.sh              runs a script with the venv's CUDA libraries
 ```
 
@@ -124,6 +127,9 @@ cd firmware && pio run -t upload && cd ..   # PlatformIO
 
 # offline: the cached Workflow spec and model weights, no network needed
 ./run_gpu.sh edge/run_workflow.py --src 0 --offline
+
+# self-checks for the sorting, counting, labelling and scoring logic (no GPU or API key needed)
+.venv/bin/python tests/run_selfchecks.py
 ```
 
 The belt zone and exit line are Workflow parameters in pixels, set for this camera position; a new rig needs new values. The scripts in `labelling/` and `eval/` expect a COCO export of the dataset under `data/`.
